@@ -5,6 +5,7 @@ import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import {
   CallToolRequestSchema,
+  ListToolsRequestSchema,
   ErrorCode,
   McpError,
 } from '@modelcontextprotocol/sdk/types.js';
@@ -105,6 +106,28 @@ class MCPSimulatorServer {
    * Register MCP server tools
    */
   private registerTools() {
+    // Register list tools handler
+    this.server.setRequestHandler(ListToolsRequestSchema, async () => {
+      return {
+        tools: [
+          {
+            name: 'process-instruction',
+            description: 'Process natural language instruction to control iOS simulator',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                instruction: {
+                  type: 'string',
+                  description: 'Natural language instruction for iOS simulator control'
+                }
+              },
+              required: ['instruction']
+            }
+          }
+        ]
+      };
+    });
+
     // Main tool for processing natural language instructions
     this.server.setRequestHandler(CallToolRequestSchema, async (request) => {
       if (request.params.name === 'process-instruction') {
